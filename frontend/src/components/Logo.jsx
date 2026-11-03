@@ -79,6 +79,7 @@ export const Logo = ({
         style={{
           height: `${height * 1.2}px`,
           maxHeight: `${Math.max(72, height * 1.3)}px`,
+          maxWidth: '100%',
           width: 'auto',
           objectFit: 'contain',
           display: 'block'
@@ -92,7 +93,7 @@ export const Logo = ({
   return (
     <div
       className={`logo-container ${className}`}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: '16px' }}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: '16px', maxWidth: '100%' }}
     >
       <LogoIcon size={height * 1.25} color={color} />
       <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>

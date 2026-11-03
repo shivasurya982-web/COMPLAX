@@ -590,7 +590,9 @@ const SecondaryAdminRegister = () => {
         .reg-stage { flex: 1 1 420px; min-width: 320px; position: sticky; top: 20px; height: min(640px, 86vh); border-radius: 24px; background: linear-gradient(160deg, rgba(33,33,43,.7), rgba(15,15,20,.4)); border: 1px solid rgba(255,255,255,.08); }
         .reg-gl { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; border-radius: inherit; }
         .reg-card-wrap { flex: 0 1 700px; width: 100%; }
-        @media (max-width: 1000px) { .reg-stage { display: none; } .reg-split { padding: 0; } }
+        .reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+        @media (max-width: 1000px) { .reg-stage { display: none; } .reg-split { padding: 10px 0; } }
+        @media (max-width: 600px) { .reg-grid { grid-template-columns: 1fr; gap: 0.875rem; } }
       `}</style>
     </div>
   );

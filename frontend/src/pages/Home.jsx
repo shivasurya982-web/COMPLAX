@@ -312,7 +312,7 @@ html{scroll-behavior:smooth}
 .complax-landing .step p{color:var(--m);font-size:.92rem;line-height:1.5}
 .complax-landing .sec{color:var(--m);font-size:.75rem;letter-spacing:2px;font-weight:700;text-transform:uppercase;margin-bottom:10px}
 .complax-landing h2{color:var(--w);font-size:clamp(1.8rem,3.6vw,2.6rem)}
-.complax-landing .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:30px}
+.complax-landing .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px;margin-top:30px}
 .complax-landing .card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px 14px 24px;transition:.3s}
 .complax-landing .card:hover{border-color:var(--o);background:var(--card2)}
 .complax-landing .card .stage{height:230px;border-radius:14px;margin-bottom:16px}
@@ -326,16 +326,18 @@ html{scroll-behavior:smooth}
 .complax-landing footer{text-align:center;padding:24px;color:var(--m);font-size:.85rem;border-top:1px solid var(--bd);background:var(--side)}
 @media(max-width:860px){.complax-landing .two{grid-template-columns:1fr;min-height:0}
 .complax-landing .links{display:none}
-.complax-landing .btn{padding:9px 14px}
-.complax-landing .stage{height:380px}
+.complax-landing nav{padding:12px 1rem}
+.complax-landing .nav-r{gap:6px}
+.complax-landing .btn{padding:8px 12px;font-size:0.85rem}
+.complax-landing .stage{height:340px}
 }
 
-.complax-landing{margin:calc(-1 * clamp(1rem, 3vw, 2.5rem));min-height:100vh;width:calc(100% + 2 * clamp(1rem, 3vw, 2.5rem))}
-@media(max-width:480px){.complax-landing .stage{height:280px}.complax-landing .btn{padding:8px 12px;font-size:0.85rem}}
+.complax-landing{margin:calc(-1 * clamp(0.875rem, 3vw, 2.5rem));min-height:100vh;width:calc(100% + 2 * clamp(0.875rem, 3vw, 2.5rem));overflow-x:hidden}
+@media(max-width:480px){.complax-landing .stage{height:260px}.complax-landing .btn{padding:7px 10px;font-size:0.8rem}.complax-landing section{padding:80px 1rem 30px}}
       `}</style>
 
       <nav>
-        <div style={{ width: '40px' }}></div>
+        <div style={{ width: '20px' }}></div>
         <div className="links">
           <a href="#how">How it works</a>
           <a href="#orgs">For organizations</a>
@@ -350,8 +352,8 @@ html{scroll-behavior:smooth}
 
       <section className="two">
         <div>
-          <div style={{ marginBottom: '2.5 rem' }}>
-            <Logo height={150} showTagline={true} />
+          <div style={{ marginBottom: '1.5rem', maxWidth: '100%' }}>
+            <Logo height={110} showTagline={true} />
           </div>
           <h1>Every complaint. <span>One place.</span></h1>
           <p className="lead">Submit a complaint about any organization or service, let the concerned team handle it, and track its progress until it is resolved.</p>

@@ -406,7 +406,7 @@ const Login = () => {
         .login-stage { flex: 1 1 460px; min-width: 320px; height: min(580px, 78vh); border-radius: 24px; background: linear-gradient(160deg, rgba(33,33,43,.7), rgba(15,15,20,.4)); border: 1px solid rgba(255,255,255,.08); }
         .login-gl { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; border-radius: inherit; }
         .login-card-wrap { flex: 0 1 440px; width: 100%; }
-        @media (max-width: 900px) { .login-stage { display: none; } .login-split { padding: 0; } }
+        @media (max-width: 900px) { .login-stage { display: none; } .login-split { padding: 10px 0; } }
       `}</style>
 
       <div className="login-split">

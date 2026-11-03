@@ -538,8 +538,8 @@ const UserRegister = () => {
         .reg-gl { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; border-radius: inherit; }
         .reg-card-wrap { flex: 0 1 650px; width: 100%; }
         .reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-        @media (max-width: 1000px) { .reg-stage { display: none; } .reg-split { padding: 0; } }
-        @media (max-width: 560px) { .reg-grid { grid-template-columns: 1fr; gap: 0; } }
+        @media (max-width: 1000px) { .reg-stage { display: none; } .reg-split { padding: 10px 0; } }
+        @media (max-width: 600px) { .reg-grid { grid-template-columns: 1fr; gap: 0.875rem; } }
       `}</style>
     </div>
   );
