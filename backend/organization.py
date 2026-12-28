@@ -1,7 +1,8 @@
 from flask import Blueprint, request, jsonify
 import os
+import re
 import pandas as pd
-from utils.helpers import read_json, write_json, hash_password
+from utils.helpers import read_json, write_json, read_db, write_db, find_one_db, hash_password
 from utils.id_generator import generate_org_id, generate_dataset_request_id
 from config import ORGANIZATIONS_FILE, ADMINS_FILE, PENDING_DATASETS_DIR, DATASET_REQUESTS_FILE
 from notification_utils import add_notification
@@ -15,8 +16,7 @@ def get_organizations():
 
 @org_bp.route('/approved', methods=['GET'])
 def get_approved_organizations():
-    orgs = read_json(ORGANIZATIONS_FILE)
-    approved = [o for o in orgs if o['status'] == 'APPROVED']
+    approved = read_db('organizations', {"status": "APPROVED"})
     return jsonify(approved), 200
 
 @org_bp.route('/register', methods=['POST'])
@@ -25,22 +25,20 @@ def register_org():
     data = request.form
     dataset = request.files.get('dataset')
 
-    orgs = read_json(ORGANIZATIONS_FILE)
-    admins = read_json(ADMINS_FILE)
-
     org_name = data['organizationName'].strip()
 
-    if any(o['name'].strip().lower() == org_name.lower() for o in orgs):
+    if find_one_db('organizations', {"name": {"$regex": f"^{re.escape(org_name)}$", "$options": "i"}}, {"organizationId": 1}):
         return jsonify({"error": "Organization name already exists"}), 400
 
     org_id = generate_org_id()
+    normalized_email = data['email'].strip().lower()
 
     new_org = {
         "organizationId": org_id,
         "name": org_name,
         "category": data['category'],
         "ownerName": data['ownerFullName'],
-        "email": data['email'].strip(),
+        "email": normalized_email,
         "phone": data['phone'],
         "address": data['address'],
         "status": "PENDING",
@@ -50,7 +48,7 @@ def register_org():
     new_admin = {
         "userId": org_id, # Use same ID for simplicity
         "fullName": data['ownerFullName'],
-        "email": data['email'].strip(),
+        "email": normalized_email,
         "password": hash_password(data['password']),
         "recoveryHint": data.get('recoveryHint', '').strip(),
         "role": "SECONDARY_ADMIN",
@@ -68,27 +66,22 @@ def register_org():
 
         # Create dataset request
         df = pd.read_csv(dataset_path)
-        requests = read_json(DATASET_REQUESTS_FILE)
-        requests.append({
+        write_db('dataset_requests', {
             "requestId": generate_dataset_request_id(),
             "organizationId": org_id,
-            "organizationName": data['organizationName'],
+            "organizationName": org_name,
             "category": data['category'],
             "datasetName": f"{org_id}.csv",
             "rows": len(df),
             "columns": list(df.columns),
             "status": "PENDING"
         })
-        write_json(DATASET_REQUESTS_FILE, requests)
 
-    orgs.append(new_org)
-    admins.append(new_admin)
-
-    write_json(ORGANIZATIONS_FILE, orgs)
-    write_json(ADMINS_FILE, admins)
+    write_db('organizations', new_org)
+    write_db('admins', new_admin)
 
     # Notify Main Admin
-    add_notification("ADM-001", f"New organization registration request from {data['organizationName']}.", "INFO")
+    add_notification("ADM-001", f"New organization registration request from {org_name}.", "INFO")
 
     return jsonify({"message": "Registration submitted successfully. Waiting for Main Admin approval."}), 201
 

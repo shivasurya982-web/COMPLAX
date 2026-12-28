@@ -6,6 +6,8 @@ from utils.helpers import (
     read_db,
     write_db,
     update_db,
+    find_one_db,
+    find_by_email,
     hash_password,
     verify_password,
     get_current_date,
@@ -44,15 +46,12 @@ def register_user():
     if not validate_password(password):
         return jsonify({"error": "Password must be at least 6 characters long"}), 400
 
-    users = read_json(USERS_FILE)
-
-    if any(u.get('email', '').lower() == email for u in users):
+    if find_by_email('users', email):
         return jsonify({"error": "Email already exists"}), 400
 
-    orgs = read_json(ORGANIZATIONS_FILE)
-    org = next((o for o in orgs if o.get('organizationId') == org_id), None)
+    org = find_one_db('organizations', {"organizationId": org_id, "status": "APPROVED"}, {"name": 1, "category": 1})
 
-    if not org or org.get('status') != 'APPROVED':
+    if not org:
         return jsonify({"error": "Invalid or unapproved organization"}), 400
 
     new_user = {
@@ -70,8 +69,7 @@ def register_user():
         "status": "ACTIVE"
     }
 
-    users.append(new_user)
-    write_json(USERS_FILE, users)
+    write_db('users', new_user)
 
     return jsonify({"message": "User registered successfully", "user": sanitize_user(new_user)}), 201
 
@@ -85,9 +83,8 @@ def login():
     if not email or not password:
         return jsonify({"error": "Email and password are required"}), 400
 
-    # 1. Check Admins Collection (Main Admin & Organizations)
-    admins = read_json(ADMINS_FILE)
-    admin = next((a for a in admins if a.get('email', '').strip().lower() == email), None)
+    # 1. Check Admins Collection (Main Admin & Organizations) via indexed lookup
+    admin = find_by_email('admins', email)
 
     if admin and verify_password(admin.get('password'), password):
         # MAIN_ADMIN can login from ANY tab
@@ -104,9 +101,8 @@ def login():
 
             return jsonify({"message": "Login successful", "user": sanitize_user(admin)}), 200
 
-    # 2. Check Users Collection
-    users = read_json(USERS_FILE)
-    user = next((u for u in users if u.get('email', '').strip().lower() == email), None)
+    # 2. Check Users Collection via indexed lookup
+    user = find_by_email('users', email)
 
     if user and verify_password(user.get('password'), password):
         # Normal Users MUST use the User tab
@@ -300,12 +296,7 @@ def check_email_forgot_password():
     if not email:
         return jsonify({"error": "Please enter your email address."}), 400
 
-    users = read_json(USERS_FILE)
-    admins = read_json(ADMINS_FILE)
-
-    account = next((u for u in users if u.get('email', '').lower() == email), None)
-    if not account:
-        account = next((a for a in admins if a.get('email', '').lower() == email), None)
+    account = find_by_email('users', email) or find_by_email('admins', email)
 
     if not account:
         return jsonify({"error": "No account found with this email address."}), 404
@@ -321,12 +312,7 @@ def verify_hint_forgot_password():
     if not email or not hint:
         return jsonify({"error": "Email and recovery hint are required."}), 400
 
-    users = read_json(USERS_FILE)
-    admins = read_json(ADMINS_FILE)
-
-    account = next((u for u in users if u.get('email', '').lower() == email), None)
-    if not account:
-        account = next((a for a in admins if a.get('email', '').lower() == email), None)
+    account = find_by_email('users', email) or find_by_email('admins', email)
 
     if not account:
         return jsonify({"error": "Account not found."}), 404
@@ -351,30 +337,21 @@ def reset_password_forgot_password():
     if not new_password or len(new_password) < 6:
         return jsonify({"error": "Password must be at least 6 characters long."}), 400
 
-    users = read_json(USERS_FILE)
-    admins = read_json(ADMINS_FILE)
-
     hashed_pw = hash_password(new_password)
 
-    # Check users
-    for u in users:
-        if u.get('email', '').lower() == email:
-            if u.get('recoveryHint', '').strip().lower() == hint:
-                u['password'] = hashed_pw
-                write_json(USERS_FILE, users)
-                return jsonify({"message": "Password reset successfully. You can now log in."}), 200
-            else:
-                return jsonify({"error": "Recovery hint verification failed."}), 400
+    user_acc = find_by_email('users', email)
+    if user_acc:
+        if user_acc.get('recoveryHint', '').strip().lower() == hint:
+            update_db('users', {"userId": user_acc['userId']}, {"password": hashed_pw})
+            return jsonify({"message": "Password reset successfully. You can now log in."}), 200
+        return jsonify({"error": "Recovery hint verification failed."}), 400
 
-    # Check admins
-    for a in admins:
-        if a.get('email', '').lower() == email:
-            if a.get('recoveryHint', '').strip().lower() == hint:
-                a['password'] = hashed_pw
-                write_json(ADMINS_FILE, admins)
-                return jsonify({"message": "Password reset successfully. You can now log in."}), 200
-            else:
-                return jsonify({"error": "Recovery hint verification failed."}), 400
+    admin_acc = find_by_email('admins', email)
+    if admin_acc:
+        if admin_acc.get('recoveryHint', '').strip().lower() == hint:
+            update_db('admins', {"userId": admin_acc['userId']}, {"password": hashed_pw})
+            return jsonify({"message": "Password reset successfully. You can now log in."}), 200
+        return jsonify({"error": "Recovery hint verification failed."}), 400
 
     return jsonify({"error": "Account not found."}), 404
 

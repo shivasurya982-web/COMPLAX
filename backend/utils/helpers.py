@@ -2,6 +2,7 @@ import os
 import sys
 import json
 import copy
+import re
 from datetime import datetime
 
 # Windows console encoding fix
@@ -30,11 +31,7 @@ def get_mongo_db():
         raise RuntimeError("[COMPLAX] MONGO_URI is not set in backend/.env. MongoDB Atlas URI is required.")
     
     if db is not None:
-        try:
-            client.admin.command('ping')
-            return db
-        except Exception:
-            pass
+        return db
 
     # Connect / Reconnect to MongoDB Atlas
     try:
@@ -72,6 +69,8 @@ def get_mongo_db():
             db['users'].create_index([("userId", 1)])
             db['admins'].create_index([("email", 1)])
             db['admins'].create_index([("organizationId", 1)])
+            db['organizations'].create_index([("organizationId", 1)])
+            db['organizations'].create_index([("status", 1)])
             db['notifications'].create_index([("userId", 1)])
         except Exception:
             pass
@@ -92,12 +91,34 @@ def get_db_collection(collection_name):
     database = get_mongo_db()
     return database[collection_name]
 
-def read_db(collection_name, query=None):
+def read_db(collection_name, query=None, projection=None):
     """Reads documents directly and strictly from MongoDB Atlas."""
     database = get_mongo_db()
     collection = database[collection_name]
     q = query if query is not None else {}
-    return list(collection.find(q, {'_id': 0}))
+    proj = {'_id': 0}
+    if projection:
+        proj.update(projection)
+    return list(collection.find(q, proj))
+
+def find_one_db(collection_name, query, projection=None):
+    """Finds a single document directly from MongoDB Atlas without scanning the whole collection."""
+    database = get_mongo_db()
+    collection = database[collection_name]
+    proj = {'_id': 0}
+    if projection:
+        proj.update(projection)
+    return collection.find_one(query, proj)
+
+def find_by_email(collection_name, email):
+    """Looks up a user/admin by email using the email index first, with case-insensitive fallback."""
+    if not email:
+        return None
+    normalized = email.strip().lower()
+    doc = find_one_db(collection_name, {"email": normalized})
+    if doc is not None:
+        return doc
+    return find_one_db(collection_name, {"email": {"$regex": f"^{re.escape(normalized)}$", "$options": "i"}})
 
 def write_db(collection_name, data):
     """Inserts documents directly and strictly into MongoDB Atlas."""

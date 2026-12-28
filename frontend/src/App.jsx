@@ -58,6 +58,21 @@ const AppLayout = ({ children }) => {
     setIsSidebarOpen(false);
   }, [location]);
 
+  // Preload auth route chunks in the background for instant navigation
+  React.useEffect(() => {
+    const preload = () => {
+      import('./pages/auth/Login').catch(() => {});
+      import('./pages/auth/UserRegister').catch(() => {});
+      import('./pages/auth/SecondaryAdminRegister').catch(() => {});
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(preload);
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(preload, 800);
+    return () => clearTimeout(timer);
+  }, []);
+
   if (loading) {
     return (
       <div className="loading-screen" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', gap: '1rem' }}>

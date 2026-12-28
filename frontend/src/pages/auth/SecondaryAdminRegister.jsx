@@ -25,6 +25,7 @@ const OrgScene = ({ filled, orgName, category, hasData, submitting, failed }) =>
   useEffect(() => { state.current = { filled, orgName, category, hasData, submitting, failed }; });
 
   useEffect(() => {
+    if (window.matchMedia('(max-width: 1000px)').matches) return;
     let active = true;
     let cleanup = () => {};
 
@@ -217,8 +218,10 @@ const OrgScene = ({ filled, orgName, category, hasData, submitting, failed }) =>
       };
     };
 
-    loadThree().then(() => { if (active) init(); }).catch(() => {});
-    return () => { active = false; cleanup(); };
+    const timer = setTimeout(() => {
+      loadThree().then(() => { if (active) init(); }).catch(() => {});
+    }, 0);
+    return () => { active = false; clearTimeout(timer); cleanup(); };
   }, []);
 
   return (

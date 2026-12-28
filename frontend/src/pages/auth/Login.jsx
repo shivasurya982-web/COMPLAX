@@ -21,6 +21,7 @@ const Login3D = ({ role, submitting, failed }) => {
   useEffect(() => { state.current = { role, submitting, failed }; }, [role, submitting, failed]);
 
   useEffect(() => {
+    if (window.matchMedia('(max-width: 900px)').matches) return;
     let active = true;
     let cleanup = () => {};
 
@@ -276,8 +277,11 @@ const Login3D = ({ role, submitting, failed }) => {
       };
     };
 
-    loadThree().then(() => { if (active) init(); }).catch(() => {});
-    return () => { active = false; cleanup(); };
+    const scheduleLoad = () => {
+      loadThree().then(() => { if (active) init(); }).catch(() => {});
+    };
+    const timer = setTimeout(scheduleLoad, 0);
+    return () => { active = false; clearTimeout(timer); cleanup(); };
   }, []);
 
   return (
@@ -385,6 +389,13 @@ const Login = () => {
     e.preventDefault();
     setError('');
     setSubmitting(true);
+
+    // Preload likely destination dashboard chunk in parallel with login request
+    if (role === 'SECONDARY_ADMIN') {
+      import('../secondaryAdmin/SecondaryAdminDashboard').catch(() => {});
+    } else {
+      import('../user/UserDashboard').catch(() => {});
+    }
 
     try {
       const response = await api.post('/auth/login', { email, password, requestedRole: role });
