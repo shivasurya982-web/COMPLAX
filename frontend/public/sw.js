@@ -1,4 +1,4 @@
-const CACHE_NAME = 'complax-pwa-v1';
+const CACHE_NAME = 'complax-pwa-v2';
 
 // Static assets to precache on SW install
 const PRECACHE_ASSETS = [

@@ -283,7 +283,7 @@ rig('org',12.5,function(G0){
 html{scroll-behavior:smooth}
 .complax-landing *{box-sizing:border-box;margin:0}
 .complax-landing{background:radial-gradient(900px 500px at 85% 5%,rgba(224,109,67,.12),transparent),radial-gradient(700px 500px at 5% 60%,rgba(107,70,193,.12),transparent),var(--bg);background-attachment:fixed;color:var(--t);font-family:'Inter','Segoe UI',system-ui,Arial,sans-serif;overflow-x:hidden}
-.complax-landing nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;background:rgba(22,22,29,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+.complax-landing nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) max(5vw,env(safe-area-inset-right,0px)) 14px max(5vw,env(safe-area-inset-left,0px));background:rgba(22,22,29,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
 .complax-landing .logo{display:flex;align-items:center;gap:10px;color:var(--w);font-weight:800;letter-spacing:3px;font-size:1.15rem}
 .complax-landing .bolt{width:34px;height:34px;border-radius:10px;background:var(--o);display:grid;place-items:center;box-shadow:0 0 18px rgba(224,109,67,.5)}
 .complax-landing .bolt svg{width:18px;height:18px;fill:#fff}
@@ -326,7 +326,7 @@ html{scroll-behavior:smooth}
 .complax-landing footer{text-align:center;padding:24px;color:var(--m);font-size:.85rem;border-top:1px solid var(--bd);background:var(--side)}
 @media(max-width:860px){.complax-landing .two{grid-template-columns:1fr;min-height:0}
 .complax-landing .links{display:none}
-.complax-landing nav{padding:12px 1rem}
+.complax-landing nav{padding:calc(12px + env(safe-area-inset-top,0px)) max(1rem,env(safe-area-inset-right,0px)) 12px max(1rem,env(safe-area-inset-left,0px))}
 .complax-landing .nav-r{gap:6px}
 .complax-landing .btn{padding:8px 12px;font-size:0.85rem}
 .complax-landing .stage{height:340px}
