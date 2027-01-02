@@ -82,3 +82,8 @@ A modern, multi-organization complaint management and prioritization system powe
 ## 📊 ML & DSA Highlights
 - **Algorithm**: Decision Tree Classifier with TF-IDF Vectorization for text analysis.
 - **Data Structure**: `heapq` based Priority Queue for efficient O(log n) insertions and prioritized retrieval.
+<img width="1917" height="1027" alt="image" src="https://github.com/user-attachments/assets/8a0e7090-2aa9-4e6f-a2c3-5ae8eb064fe1" />
+<img width="1915" height="1010" alt="image" src="https://github.com/user-attachments/assets/072626fa-4db2-4365-a310-aa585ed733a9" />
+<img width="1897" height="1028" alt="image" src="https://github.com/user-attachments/assets/751e4024-9cfd-4aa1-a302-3e414d118f44" />
+<img width="1917" height="1017" alt="image" src="https://github.com/user-attachments/assets/34b58fb9-629d-49db-9320-b30126799ec5" />
+<img width="1917" height="1020" alt="image" src="https://github.com/user-attachments/assets/394709d4-79d5-41cc-a216-c1070e586be0" />
